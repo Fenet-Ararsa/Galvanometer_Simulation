@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galvanometer → Ammeter Lab</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0d1420;
+      --card: #111827;
+      --border: rgba(255,255,255,0.07);
+      --border-bright: rgba(255,255,255,0.15);
+      --text: #e8edf5;
+      --muted: #5a6a84;
+      --dim: #2d3a4e;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --display: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--display);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    header { text-align: center; margin-bottom: 36px; }
+
+    header h1 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .badge-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 400;
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-bright);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1000px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .card-head .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .card-body { padding: 20px; }
+
+    .slider-group { margin-bottom: 18px; }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 7px;
+      font-size: 0.82rem;
+      gap: 8px;
+    }
+
+    .slider-label span:first-child { color: #a0b0c8; font-weight: 400; }
+
+    .slider-val {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--cyan);
+      background: rgba(6,182,212,0.08);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(6,182,212,0.2);
+      white-space: nowrap;
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 4px;
+      appearance: none;
+      background: var(--dim);
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid rgba(255,255,255,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+      box-shadow: 0 0 0 6px rgba(59,130,246,0.2);
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: none;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    input[type=range].warn::-webkit-slider-thumb,
+    input[type=range].warn::-moz-range-thumb { background: var(--amber); }
+
+    input[type=range].danger::-webkit-slider-thumb,
+    input[type=range].danger::-moz-range-thumb { background: var(--red); }
+
+    .toggle-row { display: flex; gap: 8px; margin-bottom: 16px; }
+
+    .pill {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: all 0.2s;
+      text-align: center;
+      user-select: none;
+    }
+
+    .pill.on-blue {
+      background: rgba(59,130,246,0.15);
+      border-color: rgba(59,130,246,0.4);
+      color: #93c5fd;
+    }
+
+    .pill.on-red {
+      background: rgba(239,68,68,0.12);
+      border-color: rgba(239,68,68,0.35);
+      color: #fca5a5;
+    }
+
+    .formula-card {
+      background: rgba(6,182,212,0.04);
+      border: 1px solid rgba(6,182,212,0.15);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .formula-card .eq {
+      color: var(--cyan);
+      font-size: 1rem;
+      margin-top: 5px;
+      letter-spacing: 0.02em;
+      line-height: 1.4;
+    }
+
+    .formula-result {
+      background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1));
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .formula-result label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .formula-result .rs-val {
+      font-family: var(--mono);
+      font-size: 1.6rem;
+      font-weight: 500;
+      color: #fff;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .meter-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+    }
+
+    .readout-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+
+    .ro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .ro-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .ro-val {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .canvas-wrap {
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      height: 240px;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .blowout {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(239,68,68,0.08);
+      border-radius: 12px;
+      z-index: 20;
+      animation: bpulse 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes bpulse {
+      from { background: rgba(239,68,68,0.05); }
+      to   { background: rgba(239,68,68,0.2); }
+    }
+
+    .blowout-inner {
+      background: #1c0808;
+      border: 1.5px solid var(--red);
+      border-radius: 10px;
+      padding: 18px 30px;
+      text-align: center;
+      color: #fca5a5;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .info-strip {
+      background: rgba(245,158,11,0.04);
+      border: 1px dashed rgba(245,158,11,0.2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+
+    .info-strip strong { color: #fcd34d; }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .a-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .a-card label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .a-card .a-val {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <div class="wrap">
+    <header>
+      <h1>Galvanometer → Ammeter Conversion Lab</h1>
+      <div class="badge-row">
+        <span class="badge">PHYSICS SIMULATION</span>
+        <span class="badge">KIRCHHOFF'S LAWS</span>
+        <span class="badge">REAL-TIME ANALYSIS</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-head"><span class="dot"></span>Galvanometer Parameters</div>
+          <div class="card-body">
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Internal Resistance <em style="font-style:normal;font-size:0.75em;color:var(--muted)">(G)</em></span>
+                <span class="slider-val" id="vG">50 Ω</span>
+              </div>
+              <input type="range" id="sG" min="10" max="200" value="50" step="1" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Full-Scale Deflection <em style="font-style:normal;font-size:0.75em;color:var(--muted)">(I<sub>g</sub>)</em></span>
+                <span class="slider-val" id="vIg">10 mA</span>
+              </div>
+              <input type="range" id="sIg" min="1" max="100" value="10" step="1" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Target Ammeter Range <em style="font-style:normal;font-size:0.75em;color:var(--muted)">(I<sub>max</sub>)</em></span>
+                <span class="slider-val" id="vIt">2.0 A</span>
+              </div>
+              <input type="range" id="sIt" min="0.1" max="10.0" value="2.0" step="0.1" />
+            </div>
+
+            <div class="formula-card">
+              <div>Shunt formula (parallel divider):</div>
+              <div class="eq" id="formulaEq">Rₛ = (I<sub>g</sub> × G) / (I − I<sub>g</sub>)</div>
+            </div>
+
+            <div class="formula-result">
+              <label>Required Shunt Resistance (Rₛ)</label>
+              <span class="rs-val" id="rsVal">—</span>
+            </div>
+
+            <div class="analysis-grid">
+              <div class="a-card"><label>Voltage across meter</label><div class="a-val" id="aVm">—</div></div>
+              <div class="a-card"><label>Multiplication factor</label><div class="a-val" id="aMult">—</div></div>
+              <div class="a-card"><label>Power dissipated (G)</label><div class="a-val" id="aPg">—</div></div>
+              <div class="a-card"><label>Power dissipated (Rₛ)</label><div class="a-val" id="aPs">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="dot" style="background:var(--amber)"></span>Test Configuration</div>
+          <div class="card-body">
+            <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;letter-spacing:0.05em;text-transform:uppercase;">Meter Mode</div>
+            <div class="toggle-row">
+              <div class="pill on-blue" id="pBare">Bare Galvanometer</div>
+              <div class="pill" id="pShunt">Shunted Ammeter</div>
+            </div>
+
+            <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;letter-spacing:0.05em;text-transform:uppercase;">Connection Type</div>
+            <div class="toggle-row">
+              <div class="pill on-blue" id="pSeries">Series ✓ Safe</div>
+              <div class="pill" id="pParallel" style="color:#fca5a5;">Parallel ⚠ Fault</div>
+            </div>
+
+            <div class="slider-group" style="margin-top:4px;">
+              <div class="slider-label">
+                <span>Applied Test Current</span>
+                <span class="slider-val" id="vTest" style="color:var(--amber);">1.00 A</span>
+              </div>
+              <input type="range" id="sTest" min="0.01" max="10.0" value="1.00" step="0.01" />
+            </div>
+
+            <div class="info-strip">
+              <strong>Tip:</strong> An ammeter's shunt provides a <em>very low resistance</em> bypass path.
+              Place it in <strong>series</strong> to measure current inline. Connecting it in <strong>parallel</strong>
+              across a source collapses effective resistance and can cause a dangerous current surge.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-head"><span class="dot" style="background:var(--green)"></span>Analog Meter Display</div>
+          <div class="card-body" style="padding:12px 16px;">
+            <div class="meter-wrap">
+              <div class="blowout" id="blowout">
+                <div class="blowout-inner" id="resetButton">💥 Meter Blown — click to reset</div>
+              </div>
+
+              <svg id="meterSVG" viewBox="0 0 440 220" style="width:100%;max-width:440px;height:auto;display:block;">
+                <path d="M 40 190 A 160 160 0 0 1 400 190" fill="none" stroke="#1a2535" stroke-width="28" stroke-linecap="round" />
+                <path id="arcTrace" d="M 40 190 A 160 160 0 0 1 400 190" fill="none" stroke="#3b82f6" stroke-width="16" stroke-dasharray="502" stroke-dashoffset="502" stroke-linecap="butt" />
+                <g id="ticks"></g>
+                <text id="lbl0" x="36" y="210" font-size="12" fill="#5a6a84" text-anchor="middle" font-family="ui-monospace, monospace">0</text>
+                <text id="lblMid" x="220" y="50" font-size="12" fill="#5a6a84" text-anchor="middle" font-family="ui-monospace, monospace">—</text>
+                <text id="lblMax" x="404" y="210" font-size="12" fill="#5a6a84" text-anchor="middle" font-family="ui-monospace, monospace">—</text>
+                <circle cx="220" cy="190" r="14" fill="#0d1420" stroke="#1a2535" stroke-width="2" />
+                <g id="needle" transform="rotate(-90 220 190)">
+                  <line x1="220" y1="190" x2="220" y2="42" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" />
+                  <polygon points="220,34 214.5,46 225.5,46" fill="#ef4444" />
+                  <line x1="220" y1="190" x2="220" y2="210" stroke="#ef4444" stroke-width="2" opacity="0.5" stroke-linecap="round" />
+                </g>
+                <circle cx="220" cy="190" r="7" fill="#2d3a4e" stroke="#5a6a84" stroke-width="1.5" />
+                <text id="meterLabel" x="220" y="168" font-size="12" font-weight="700" text-anchor="middle" fill="#2d3a4e" font-family="system-ui, sans-serif" letter-spacing="0.08em">GALVANOMETER</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="dot" style="background:var(--cyan)"></span>Circuit Diagram</div>
+          <div class="card-body" style="padding:10px 12px;">
+            <div class="canvas-wrap"><canvas id="cc"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="dot" style="background:var(--purple)"></span>Live Readouts</div>
+          <div class="card-body">
+            <div class="readout-row">
+              <div class="ro-card">
+                <div class="ro-label">Total Input (I<sub>in</sub>)</div>
+                <div class="ro-val" id="roTotal" style="color:#e2e8f0;">—</div>
+              </div>
+              <div class="ro-card">
+                <div class="ro-label">Galvanometer (I<sub>g</sub>)</div>
+                <div class="ro-val" id="roG" style="color:#f87171;">—</div>
+              </div>
+              <div class="ro-card">
+                <div class="ro-label">Shunt Path (I<sub>s</sub>)</div>
+                <div class="ro-val" id="roS" style="color:#fbbf24;">—</div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+              <div style="font-size:0.72rem;color:var(--muted);margin-bottom:8px;letter-spacing:0.06em;text-transform:uppercase;">Current Distribution</div>
+              <div style="display:flex;gap:0;height:14px;border-radius:8px;overflow:hidden;background:var(--dim);">
+                <div id="barG" style="background:#ef4444;transition:width 0.35s ease;height:100%;width:50%;"></div>
+                <div id="barS" style="background:#f59e0b;transition:width 0.35s ease;height:100%;width:50%;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:5px;font-family:var(--mono);font-size:0.72rem;color:var(--muted);">
+                <span style="color:#f87171">■ Galvanometer</span>
+                <span id="splitPct">50% / 50%</span>
+                <span style="color:#fbbf24">Shunt ■</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const sG = $('sG');
+    const sIg = $('sIg');
+    const sIt = $('sIt');
+    const sTest = $('sTest');
+
+    let mode = 'bare';
+    let conn = 'series';
+    let blown = false;
+    let needleAngle = -90;
+    let particles = [];
+    let sparks = [];
+
+    const NEEDLE_SPRING = 0.18;
+
+    const canvas = $('cc');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = canvas.parentElement.clientWidth;
+      const cssH = canvas.parentElement.clientHeight;
+      canvas.width = Math.max(1, Math.floor(cssW * dpr));
+      canvas.height = Math.max(1, Math.floor(cssH * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const ticksG = $('ticks');
+    for (let i = 0; i <= 20; i++) {
+      const ang = (-90 + i * 9) * Math.PI / 180;
+      const ri = i % 5 === 0 ? 144 : i % 2 === 0 ? 150 : 153;
+      const ro = 160;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', 220 + ri * Math.cos(ang));
+      line.setAttribute('y1', 190 + ri * Math.sin(ang));
+      line.setAttribute('x2', 220 + ro * Math.cos(ang));
+      line.setAttribute('y2', 190 + ro * Math.sin(ang));
+      line.setAttribute('stroke', i % 5 === 0 ? '#3a4d66' : '#222e42');
+      line.setAttribute('stroke-width', i % 5 === 0 ? '2' : '1');
+      ticksG.appendChild(line);
+    }
+
+    function setMode(m) {
+      mode = m;
+      $('pBare').className = 'pill' + (m === 'bare' ? ' on-blue' : '');
+      $('pShunt').className = 'pill' + (m === 'shunt' ? ' on-blue' : '');
+      update();
+    }
+
+    function setConn(c) {
+      conn = c;
+      $('pSeries').className = 'pill' + (c === 'series' ? ' on-blue' : '');
+      $('pParallel').className = 'pill' + (c === 'parallel' ? ' on-red' : '');
+      update();
+    }
+
+    $('pBare').addEventListener('click', () => setMode('bare'));
+    $('pShunt').addEventListener('click', () => setMode('shunt'));
+    $('pSeries').addEventListener('click', () => setConn('series'));
+    $('pParallel').addEventListener('click', () => setConn('parallel'));
+    $('resetButton').addEventListener('click', resetSim);
+
+    function fmtCurr(A) {
+      if (Math.abs(A) >= 1) return A.toFixed(3) + ' A';
+      if (Math.abs(A) >= 0.001) return (A * 1000).toFixed(2) + ' mA';
+      return (A * 1e6).toFixed(1) + ' µA';
+    }
+
+    function fmtRes(R) {
+      if (R >= 1000) return (R / 1000).toFixed(3) + ' kΩ';
+      return R < 1 ? R.toFixed(5) + ' Ω' : R.toFixed(4) + ' Ω';
+    }
+
+    function fmtPow(W) {
+      if (W >= 1) return W.toFixed(4) + ' W';
+      if (W >= 0.001) return (W * 1000).toFixed(3) + ' mW';
+      return (W * 1e6).toFixed(1) + ' µW';
+    }
+
+    function computeState() {
+      const G = parseFloat(sG.value);
+      const Ig = parseFloat(sIg.value) / 1000;
+      const It = parseFloat(sIt.value);
+      const testI = parseFloat(sTest.value);
+
+      let Rs = null;
+      if (It > Ig) {
+        Rs = (Ig * G) / (It - Ig);
+      }
+
+      let totalI = testI;
+      if (conn === 'parallel') {
+        const Vsource = 12.0;
+        const Rmeter = (mode === 'shunt' && Rs !== null) ? (G * Rs) / (G + Rs) : G;
+        totalI = Vsource / (Rmeter + 0.05);
+      }
+
+      let ig = totalI;
+      let is = 0;
+
+      if (mode === 'shunt' && Rs !== null) {
+        ig = totalI * (Rs / (G + Rs));
+        is = totalI * (G / (G + Rs));
+      }
+
+      const limitI = mode === 'shunt' && It > 0 ? It : Ig;
+      const meterVoltage = ig * G;
+      const mult = (mode === 'shunt' && Rs !== null) ? (It / Ig) : 1;
+      const Pg = ig * ig * G;
+      const Ps = (mode === 'shunt' && Rs !== null) ? (is * is * Rs) : 0;
+      const overLimit = mode === 'shunt' ? totalI > It * 1.04 : ig > Ig * 1.04;
+
+      return { G, Ig, It, testI, Rs, totalI, ig, is, limitI, meterVoltage, mult, Pg, Ps, overLimit };
+    }
+
+    function update() {
+      if (blown) return;
+
+      const state = computeState();
+      const { G, Ig, It, Rs, totalI, ig, is, limitI, meterVoltage, mult, Pg, Ps, overLimit } = state;
+
+      $('vG').textContent = G + ' Ω';
+      $('vIg').textContent = (Ig * 1000).toFixed(0) + ' mA';
+      $('vIt').textContent = It.toFixed(1) + ' A';
+
+      if (Rs === null) {
+        $('rsVal').textContent = '— (I ≤ Ig)';
+      } else {
+        $('rsVal').textContent = fmtRes(Rs);
+      }
+
+      $('formulaEq').innerHTML = Rs === null
+        ? 'Rₛ = (I<sub>g</sub> × G) / (I − I<sub>g</sub>) → undefined when I ≤ I<sub>g</sub>'
+        : `Rₛ = (${(Ig * 1000).toFixed(0)} mA × ${G} Ω) / (${It.toFixed(1)} A − ${(Ig * 1000).toFixed(0)} mA) = ${fmtRes(Rs)}`;
+
+      const ratio = totalI / limitI;
+      sTest.className = ratio > 1 ? 'danger' : ratio > 0.8 ? 'warn' : '';
+
+      $('vTest').textContent = fmtCurr(totalI) + (conn === 'parallel' ? ' ⚡' : '');
+      $('roTotal').textContent = fmtCurr(totalI);
+      $('roG').textContent = fmtCurr(ig);
+      $('roS').textContent = (mode === 'shunt' && Rs !== null) ? fmtCurr(is) : '—';
+
+      $('aVm').textContent = (meterVoltage * 1000).toFixed(3) + ' mV';
+      $('aMult').textContent = mult === 1 ? '1× (none)' : mult.toFixed(1) + '×';
+      $('aPg').textContent = fmtPow(Pg);
+      $('aPs').textContent = (mode === 'shunt' && Rs !== null) ? fmtPow(Ps) : '—';
+
+      if (mode === 'shunt' && Rs !== null && totalI > 0) {
+        const gPct = (ig / totalI) * 100;
+        const sPct = (is / totalI) * 100;
+        $('barG').style.width = gPct.toFixed(1) + '%';
+        $('barS').style.width = sPct.toFixed(1) + '%';
+        $('splitPct').textContent = gPct.toFixed(0) + '% / ' + sPct.toFixed(0) + '%';
+      } else if (mode === 'shunt') {
+        const gPct = Rs === null ? 100 : 0;
+        const sPct = Rs === null ? 0 : 100;
+        $('barG').style.width = gPct + '%';
+        $('barS').style.width = sPct + '%';
+        $('splitPct').textContent = gPct + '% / ' + sPct + '%';
+      } else {
+        $('barG').style.width = '100%';
+        $('barS').style.width = '0%';
+        $('splitPct').textContent = '100% / 0%';
+      }
+
+      if (mode === 'shunt') {
+        $('lblMax').textContent = It >= 1 ? It.toFixed(1) + 'A' : (It * 1000).toFixed(0) + 'mA';
+        $('lblMid').textContent = (It / 2) >= 1 ? (It / 2).toFixed(2) + 'A' : (It * 500).toFixed(0) + 'mA';
+        $('meterLabel').textContent = `AMMETER · 0–${It.toFixed(1)}A`;
+      } else {
+        $('lblMax').textContent = (Ig * 1000).toFixed(0) + 'mA';
+        $('lblMid').textContent = (Ig * 500).toFixed(1) + 'mA';
+        $('meterLabel').textContent = 'GALVANOMETER';
+      }
+
+      if (overLimit) {
+        triggerBlow();
+        return;
+      }
+
+      const deflect = Math.min(ig / Ig, 1.12);
+      const targetAngle = -90 + deflect * 180;
+      needleAngle += (targetAngle - needleAngle) * NEEDLE_SPRING;
+      $('needle').setAttribute('transform', `rotate(${needleAngle.toFixed(2)} 220 190)`);
+
+      const arcPct = Math.min(deflect, 1);
+      const arcOffset = 502 - (502 * arcPct);
+      const arcEl = $('arcTrace');
+      arcEl.setAttribute('stroke-dashoffset', arcOffset.toFixed(1));
+      arcEl.setAttribute('stroke', deflect > 0.85 ? '#ef4444' : deflect > 0.6 ? '#f59e0b' : '#3b82f6');
+    }
+
+    function triggerBlow() {
+      blown = true;
+      $('blowout').style.display = 'flex';
+      $('needle').setAttribute('transform', 'rotate(98 220 190)');
+      $('arcTrace').setAttribute('stroke-dashoffset', '0');
+      $('arcTrace').setAttribute('stroke', '#ef4444');
+
+      const dpr = window.devicePixelRatio || 1;
+      const cw = canvas.width / dpr;
+      const ch = canvas.height / dpr;
+
+      for (let i = 0; i < 40; i++) {
+        sparks.push({
+          x: cw * 0.5 + (Math.random() - 0.5) * 100,
+          y: ch * 0.4 + (Math.random() - 0.5) * 50,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 7 - 3,
+          size: Math.random() * 3.5 + 1.5,
+          hue: Math.random() > 0.5 ? '#ef4444' : '#f59e0b',
+          alpha: 1,
+          type: 'spark'
+        });
+      }
+    }
+
+    function resetSim() {
+      blown = false;
+      $('blowout').style.display = 'none';
+      sparks = [];
+      particles = [];
+      sTest.value = 0.5;
+      needleAngle = -90;
+      update();
+    }
+
+    function spawnParticle(totalI) {
+      if (particles.length > 200) return;
+      const speed = 0.008 + totalI * 0.003;
+      particles.push({ path: 'in', t: 0, speed, branch: null });
+    }
+
+    function stepParticles(totalI, ig, is) {
+      const gFraction = mode === 'shunt' ? (ig / (ig + is || 1)) : 1;
+      const spawnRate = blown ? 0 : Math.min(totalI * 10, 30);
+      if (Math.random() < spawnRate * 0.06) spawnParticle(totalI);
+
+      particles = particles.filter((p) => {
+        p.t += p.speed * (blown ? 0 : 1);
+
+        if (p.path === 'in' && p.t >= 1) {
+          p.path = (mode !== 'shunt' || Math.random() < gFraction) ? 'galv' : 'shunt';
+          p.t = 0;
+        } else if ((p.path === 'galv' || p.path === 'shunt') && p.t >= 1) {
+          p.path = 'out';
+          p.t = 0;
+        } else if (p.path === 'out' && p.t >= 1) {
+          return false;
+        }
+
+        return true;
+      });
+
+      if (blown && Math.random() < 0.3) {
+        const dpr = window.devicePixelRatio || 1;
+        sparks.push({
+          x: (canvas.width / dpr) * 0.5 + (Math.random() - 0.5) * 80,
+          y: (canvas.height / dpr) * 0.38,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: -Math.random() * 1.2 - 0.3,
+          size: Math.random() * 10 + 7,
+          hue: '#2d3a4e',
+          alpha: 0.55,
+          type: 'smoke'
+        });
+      }
+
+      sparks = sparks.filter((s) => {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.alpha -= s.type === 'spark' ? 0.025 : 0.007;
+        if (s.type === 'spark') s.vy += 0.12;
+        if (s.type === 'smoke') s.size += 0.15;
+        return s.alpha > 0;
+      });
+    }
+
+    function drawCircuit() {
+      const dpr = window.devicePixelRatio || 1;
+      const cw = canvas.width / dpr;
+      const ch = canvas.height / dpr;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const N = {
+        src:  { x: cw * 0.06, y: ch * 0.5 },
+        j1:   { x: cw * 0.24, y: ch * 0.5 },
+        g1:   { x: cw * 0.24, y: ch * 0.28 },
+        gin:  { x: cw * 0.36, y: ch * 0.28 },
+        gout: { x: cw * 0.64, y: ch * 0.28 },
+        g2:   { x: cw * 0.76, y: ch * 0.28 },
+        s1:   { x: cw * 0.24, y: ch * 0.72 },
+        sin:  { x: cw * 0.36, y: ch * 0.72 },
+        sout: { x: cw * 0.64, y: ch * 0.72 },
+        s2:   { x: cw * 0.76, y: ch * 0.72 },
+        j2:   { x: cw * 0.76, y: ch * 0.5 },
+        load: { x: cw * 0.87, y: ch * 0.5 },
+        end:  { x: cw * 0.96, y: ch * 0.5 }
+      };
+
+      const wire = (color = '#2d3a4e', w = 3) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = w;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      };
+
+      if (conn === 'parallel') {
+        ctx.setLineDash([6, 4]);
+        wire('#ef4444', 2.5);
+        ctx.beginPath();
+        ctx.moveTo(N.j2.x, N.j2.y);
+        ctx.lineTo(N.end.x, N.end.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      wire('#3b82f6', 3);
+      ctx.beginPath();
+      ctx.moveTo(N.src.x, N.src.y);
+      ctx.lineTo(N.j1.x, N.j1.y);
+      ctx.stroke();
+
+      wire('#3b82f6', 2.5);
+      ctx.beginPath();
+      ctx.moveTo(N.j1.x, N.j1.y);
+      ctx.lineTo(N.g1.x, N.g1.y);
+      ctx.lineTo(N.gin.x, N.gin.y);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(N.gout.x, N.gout.y);
+      ctx.lineTo(N.g2.x, N.g2.y);
+      ctx.lineTo(N.j2.x, N.j2.y);
+      ctx.stroke();
+
+      if (mode === 'shunt') {
+        wire('#f59e0b', 2.5);
+        ctx.beginPath();
+        ctx.moveTo(N.j1.x, N.j1.y);
+        ctx.lineTo(N.s1.x, N.s1.y);
+        ctx.lineTo(N.sin.x, N.sin.y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(N.sout.x, N.sout.y);
+        ctx.lineTo(N.s2.x, N.s2.y);
+        ctx.lineTo(N.j2.x, N.j2.y);
+        ctx.stroke();
+      }
+
+      wire('#3b82f6', 3);
+      ctx.beginPath();
+      ctx.moveTo(N.j2.x, N.j2.y);
+      ctx.lineTo(conn === 'parallel' ? N.j2.x + 8 : N.load.x, N.j2.y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#3b82f6';
+      [N.j1, N.j2].forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const G = parseFloat(sG.value);
+      const gw = N.gout.x - N.gin.x;
+      const gh = 38;
+      const gx = N.gin.x;
+      const gy = N.gin.y - gh / 2;
+      ctx.fillStyle = '#0d1833';
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(gx, gy, gw, gh, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = `bold ${Math.max(9, cw * 0.012)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Galvanometer  G', N.gin.x + gw / 2, N.gin.y + 2);
+      ctx.fillStyle = '#475569';
+      ctx.font = `${Math.max(8, cw * 0.01)}px ui-monospace, monospace`;
+      ctx.fillText(G + ' Ω', N.gin.x + gw / 2, N.gin.y + 14);
+
+      if (mode === 'shunt') {
+        const sw = N.sout.x - N.sin.x;
+        const sh = 30;
+        const sx = N.sin.x;
+        const sy = N.sin.y - sh / 2;
+        ctx.fillStyle = '#1a1000';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(sx, sy, sw, sh, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = `bold ${Math.max(9, cw * 0.012)}px system-ui, sans-serif`;
+        ctx.fillText('Shunt  Rₛ', N.sin.x + sw / 2, N.sin.y + 2);
+
+        const state = computeState();
+        ctx.fillStyle = '#78716c';
+        ctx.font = `${Math.max(8, cw * 0.01)}px ui-monospace, monospace`;
+        ctx.fillText(state.Rs !== null ? fmtRes(state.Rs) : '—', N.sin.x + sw / 2, N.sin.y + 13);
+      }
+
+      if (conn !== 'parallel') {
+        const lw = 44, lh = 56;
+        const lx = N.load.x - lw / 2;
+        const ly = N.load.y - lh / 2;
+        ctx.fillStyle = '#0d1420';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, lw, lh, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.font = `${Math.max(9, cw * 0.011)}px system-ui, sans-serif`;
+        ctx.fillText('Load', N.load.x, N.load.y + 4);
+      }
+
+      const bx = N.src.x, by = N.src.y;
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(bx, by - 14);
+      ctx.lineTo(bx, by + 14);
+      ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(bx - 7, by - 7);
+      ctx.lineTo(bx - 7, by + 7);
+      ctx.stroke();
+      ctx.fillStyle = '#3b82f6';
+      ctx.font = `bold ${Math.max(8, cw * 0.011)}px ui-monospace, monospace`;
+      ctx.fillText(conn === 'parallel' ? '12V' : (parseFloat(sTest.value).toFixed(2) + 'A'), bx, by + 26);
+
+      particles.forEach((p) => {
+        const pt = getParticlePos(p, N);
+        if (!pt) return;
+        const inFault = conn === 'parallel';
+        ctx.fillStyle = inFault ? '#ef4444' : (p.path === 'shunt' ? '#f59e0b' : '#06b6d4');
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      sparks.forEach((s) => {
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = s.hue;
+        ctx.shadowBlur = s.type === 'spark' ? 6 : 0;
+        ctx.shadowColor = s.hue;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      ctx.globalAlpha = 1;
+    }
+
+    function getParticlePos(p, N) {
+      const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      if (p.path === 'in') return lerp(N.src, N.j1, p.t);
+      if (p.path === 'out') return lerp(N.j2, conn === 'parallel' ? N.end : N.load, p.t);
+      if (p.path === 'galv') {
+        const seg = p.t * 4;
+        if (seg < 1) return lerp(N.j1, N.g1, seg);
+        if (seg < 2) return lerp(N.g1, N.gin, seg - 1);
+        if (seg < 3) return lerp(N.gin, N.gout, seg - 2);
+        return lerp(N.gout, N.g2, seg - 3);
+      }
+      if (p.path === 'shunt') {
+        const seg = p.t * 4;
+        if (seg < 1) return lerp(N.j1, N.s1, seg);
+        if (seg < 2) return lerp(N.s1, N.sin, seg - 1);
+        if (seg < 3) return lerp(N.sin, N.sout, seg - 2);
+        return lerp(N.sout, N.s2, seg - 3);
+      }
+      return null;
+    }
+
+    function loop() {
+      if (!blown) update();
+      const state = computeState();
+      stepParticles(state.totalI, state.ig, state.is);
+      drawCircuit();
+      requestAnimationFrame(loop);
+    }
+
+    [sG, sIg, sIt, sTest].forEach((el) => el.addEventListener('input', update));
+
+    update();
+    requestAnimationFrame(loop);
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a07f23581825d981',t:'MTc4MDgyOTg2OA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
